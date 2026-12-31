@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Grammar Garden</title>
+<style>
+:root{--ink:#1f3d30;--soft:#51635a;--paper:#fffaf0;--card:#fff;--line:#e3dcc9;--go:#2e8b57;--goD:#1f6b41;--sun:#ffc93c;--bad:#c2452d;--good:#23784a;--accent:#c2571a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:ui-rounded,"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #1b6fc2;outline-offset:2px}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(190px,40%) 1fr;overflow:hidden}
+#stage{position:relative;overflow:hidden;min-height:0}#garden{width:100%;height:100%;display:block;touch-action:manipulation}
+#panel{position:relative;overflow:auto;background:var(--paper);border-radius:22px 22px 0 0;margin-top:-18px;padding:18px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(20,50,35,.18)}
+.wrap{max-width:560px;margin:0 auto}
+h1{font:800 32px/1.05 Georgia,"Times New Roman",serif;margin:0 0 4px;text-wrap:balance}h2{font:800 25px/1.15 Georgia,serif;margin:0 0 6px;text-wrap:balance}p{margin:0 0 12px;line-height:1.45}
+.muted{color:var(--soft)}label{display:block;font-weight:700;font-size:15px;margin:0 0 5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+input,select{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:16px;min-width:0}
+.levels{display:grid;gap:10px;margin:6px 0 14px}
+.level{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:#fff;transition:transform .12s,border-color .12s}
+.level:hover{border-color:var(--go);transform:translateY(-1px)}.level b{display:block;font-size:18px}.level span{font-size:14.5px;color:var(--soft)}.level canvas{width:52px;height:52px;flex:none}.level i{margin-left:auto;font-style:normal;font-weight:700;color:var(--good);font-size:14px;text-align:right}
+.styles{display:flex;gap:8px;flex-wrap:wrap}.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;font-size:14.5px}.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.top{position:absolute;inset:calc(10px + env(safe-area-inset-top)) 10px auto;display:flex;align-items:center;gap:10px;pointer-events:none}
+.pill{background:rgba(255,255,255,.92);border-radius:99px;padding:7px 12px;font-weight:700;font-size:14.5px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.bar{flex:1;height:22px;background:rgba(255,255,255,.85);border-radius:99px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.14);display:flex;padding:3px;gap:3px}
+.bar i{flex:1;border-radius:99px;background:#dfe6dc;transition:background .3s,transform .3s}.bar i.y{background:var(--go)}.bar i.n{background:#e08a66}.bar i.c{background:var(--sun);transform:scaleY(1.15)}
+.icon{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.14);display:grid;place-items:center;padding:0;flex:none}.icon svg{width:22px;height:22px}
+#streak{position:absolute;left:12px;top:calc(62px + env(safe-area-inset-top));background:var(--sun);color:#4a3200}
+#toast{position:absolute;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;transition:.25s;white-space:nowrap;pointer-events:none;max-width:94%;overflow:hidden;text-overflow:ellipsis}#toast.on{opacity:1;transform:translate(-50%,0)}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}.qhead .muted{font-weight:700;font-size:15px}
+#ring{margin-left:auto;position:relative;width:54px;height:54px;flex:none}#ring svg{width:100%;height:100%;transform:rotate(-90deg)}#ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-variant-numeric:tabular-nums}
+#ring.low{animation:beat 1s infinite;color:var(--bad)}@keyframes beat{50%{transform:scale(1.1)}}
+#q{font-size:21px;line-height:1.4;font-weight:600;margin:0 0 14px}.gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--accent);text-align:center;color:var(--accent);padding:0 4px}
+.opts{display:grid;gap:9px}.opt{display:flex;gap:11px;align-items:center;text-align:left;width:100%;min-height:50px;padding:9px 13px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:18px;transition:transform .1s,border-color .1s}
+.opt:not(:disabled):hover{border-color:var(--go)}.opt:not(:disabled):active{transform:scale(.98)}.opt:disabled{cursor:default;color:inherit}.opt em{font-style:normal;font-weight:800;font-size:14px;width:27px;height:27px;border-radius:50%;background:#efe9da;display:grid;place-items:center;flex:none}
+.opt.y{border-color:var(--good);background:#e4f5ea}.opt.y em{background:var(--good);color:#fff}.opt.n{border-color:var(--bad);background:#fdeae4}.opt.n em{background:var(--bad);color:#fff}.opt.dim{opacity:.55}
+#note{border-radius:16px;padding:13px 15px;margin-top:12px;background:#fdeae4;animation:up .25s}#note.y{background:#e4f5ea}#note b.h{display:block;font-size:19px;margin-bottom:2px}#note .skill{font-weight:800}#note p{margin:4px 0 0}@keyframes up{from{transform:translateY(12px);opacity:0}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;border:0;background:var(--go);color:#fff;font-weight:800;font-size:18px;padding:10px 20px;box-shadow:0 4px 0 var(--goD)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--goD)}
+.btn.w{width:100%}.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:16px}.next{margin-top:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.score{font:800 54px/1 Georgia,serif;color:var(--accent)}.status{border-radius:12px;padding:10px 13px;background:#eef3ea;font-size:15.5px;margin:12px 0}.status.warn{background:#fff0cf}
+details{border-top:2px solid var(--line);padding:12px 0}summary{font-weight:800;cursor:pointer;font-size:17px}.miss{padding:10px 0;border-bottom:1px solid var(--line);line-height:1.45}.miss:last-child{border:0}.miss s{color:var(--bad)}.miss strong{color:var(--good)}
+#pop{position:fixed;inset:0;background:rgba(18,40,30,.55);display:grid;place-items:center;padding:20px;z-index:5}#pop .box{background:var(--paper);border-radius:26px;padding:26px 24px;text-align:center;max-width:390px;width:100%;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}#pop canvas{width:170px;height:170px;margin:-6px auto 4px;display:block}
+#shot{position:fixed;inset:0;background:#12241c;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;color:#fff;text-align:center}#shot img{max-width:100%;max-height:78dvh;border-radius:14px}
+#err{color:var(--bad);font-weight:700;margin:0 0 8px}
+body.end #app{grid-template-rows:minmax(260px,52%) 1fr}body.full #app{grid-template-rows:1fr 0}body.full #panel{display:none}body.full .top .pill{visibility:hidden}
+@media(max-width:899px){.opt.dim{display:none}}
+@media(min-width:900px){#app,body.end #app{grid-template-rows:1fr;grid-template-columns:1.25fr 1fr}body.full #app{grid-template-columns:1fr}#panel{border-radius:0;margin:0;padding:34px 34px;box-shadow:-6px 0 24px rgba(20,50,35,.15);display:flex}#panel>.wrap{margin:auto;width:100%}#toast{bottom:22px}}
+@media(max-width:899px) and (max-height:700px){#app{grid-template-rows:minmax(150px,32%) 1fr}#q{font-size:19px;margin-bottom:10px}.opt{min-height:46px;font-size:17px;padding:7px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"><div id="stage"><canvas id="garden" role="img" aria-label="Your garden. Tap the tree, sky, pond and flowers."></canvas>
+<div class="top"><div id="bar" class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" hidden></div><span id="hint" class="pill" hidden>Tap anything in the garden</span><button id="snd" class="icon" style="margin-left:auto" aria-label="Sound"></button></div>
+<div id="streak" class="pill" hidden></div><div id="toast" class="pill" role="status"></div></div>
+<main id="panel"><div class="wrap" id="view"></div></main></div>
+<script>
+/* The settings you may want to change. */
+window.GG_CONFIG = {
+  endpoint: "",            // the Apps Script web app address (ends in /exec). Empty = reports are not sent.
+  minQuestions: 10,        // homework: how many questions each student must finish per challenge (10, 20 or 30)
+  secondsPerQuestion: 60,
+  style: "storybook",      // storybook, moonlit, papercut or sakura
+  letStudentsPickStyle: true,
+  classes: ["A", "B", "C"]   // students choose from this list; [] = they type their class
+};
+
+</script><script>
+/* One entry per challenge. To make a new challenge, copy a block, change the id and title, and write new questions.
+   Each question: [grammar skill, sentence with ___, [correct answer FIRST, then the wrong ones], reminder note]
+   The game shuffles the questions and the options by itself. */
+window.CHALLENGES = [
+{ id: "1A", title: "Week 1, Challenge A", levels: {
+  beginner: [
+    ["Plural nouns", "Three ___ were sleeping under the table.", ["puppies", "puppy", "puppys"], "After a number above one, use the plural. A noun ending in a consonant + y changes to -ies: puppy, puppies."],
+    ["Subject and verb agreement", "My brother ___ to school by bus every day.", ["goes", "go", "going"], "One person (he, she, it) takes a verb with -s in the present: my brother goes."],
+    ["Articles and determiners", "She ate ___ orange after lunch.", ["an", "a", "these"], "Use 'an' before a vowel sound: an orange, an hour. 'These' needs a plural noun."],
+    ["Simple past", "We ___ a film last night.", ["watched", "watch", "watches"], "'Last night' is a finished time, so the verb goes into the simple past."],
+    ["Pronouns", "Mei Ling is my friend. I sit next to ___ in class.", ["her", "she", "hers"], "After a preposition such as 'to', use the object form: me, him, her, us, them."],
+    ["Prepositions of time", "The match starts ___ three o'clock.", ["at", "on", "in"], "Use 'at' for clock times, 'on' for days and dates, and 'in' for months and years."],
+    ["Irregular plurals", "The ___ are playing in the garden.", ["children", "child", "childs"], "Some plurals do not take -s: child, children; tooth, teeth; man, men."],
+    ["Subject and verb agreement", "My parents ___ at home yesterday evening.", ["were", "was", "is"], "A plural subject takes 'were' in the past: they were, my parents were."],
+    ["Adjective or adverb", "The old man walked ___ up the stairs.", ["slowly", "slow", "slowness"], "Use an adverb, often ending in -ly, to say how an action is done."],
+    ["Connectors", "I wanted to play outside, ___ it was raining heavily.", ["but", "so", "or"], "'But' joins two ideas that pull against each other. 'So' gives a result, and 'or' gives a choice."]
+  ],
+  intermediate: [
+    ["Subject and verb agreement", "The box of old photographs ___ missing from the shelf.", ["is", "are", "were", "have been"], "Find the real subject. Cross out 'of old photographs' and you have: the box is missing."],
+    ["Past perfect", "By the time we reached the cinema, the film ___.", ["had started", "has started", "starts", "will start"], "Two past events: the earlier one takes had + past participle."],
+    ["Past participles", "Someone has ___ my umbrella by mistake.", ["taken", "took", "take", "taking"], "After has, have or had, use the past participle: take, took, taken."],
+    ["-ing after a preposition", "He left the room without ___ goodbye.", ["saying", "say", "said", "to say"], "A verb straight after a preposition (without, before, after, by) takes -ing."],
+    ["Relative pronouns", "The player ___ ankle was injured watched from the bench.", ["whose", "who", "whom", "which"], "'Whose' shows that something belongs to someone: the player's ankle."],
+    ["Prepositions", "My grandmother is very proud ___ her garden.", ["of", "for", "in", "with"], "Learn the pair together: proud of, afraid of, tired of."],
+    ["Adjective or adverb", "The soup smells ___.", ["delicious", "deliciously", "deliciousness", "more deliciously"], "After smell, taste, look, feel and sound, use an adjective, because it describes the thing and not the action."],
+    ["Quantifiers", "There were ___ people at the talk than we had expected.", ["fewer", "less", "few", "least"], "In formal English, use 'fewer' for things you can count (fewer people) and 'less' for things you cannot (less water)."],
+    ["Connectors", "___ the heavy rain, the match went on.", ["Despite", "Although", "However", "Because"], "'Despite' is followed by a noun: despite the rain. 'Although' needs a subject and a verb: although it rained."],
+    ["Conditionals", "If it ___ tomorrow, the picnic will be cancelled.", ["rains", "will rain", "rained", "would rain"], "For a likely future, use the present after 'if' and 'will' in the other half."]
+  ],
+  advanced: [
+    ["Subject and verb agreement", "The captain, as well as his teammates, ___ nervous before the final.", ["was", "were", "are", "have been", "were being"], "'As well as his teammates' is extra information. The subject is still 'the captain', so the verb is singular."],
+    ["Conditionals", "If she had checked the map yesterday, she ___ the turning on her way home last night.", ["would not have missed", "would not have miss", "will not have missed", "had not missed", "did not miss"], "For an imagined past: if + had + participle, then would have + participle."],
+    ["Participle phrases", "The bag, ___ near the lift this morning, belongs to a visitor.", ["found", "finding", "find", "finds", "was found"], "Use the past participle when the action was done to the noun: the bag (that was) found near the lift."],
+    ["Relative pronouns", "The hotel in ___ we stayed has closed down.", ["which", "that", "where", "whom", "what"], "After a preposition, use 'which' for things and 'whom' for people. 'That' cannot follow a preposition here."],
+    ["Word order after 'hardly'", "Hardly ___ down when the bell rang.", ["had we sat", "we had sat", "did we sat", "have we sat", "we sat"], "When 'hardly' or 'never' opens the sentence, the helping verb comes before the subject: hardly had we sat."],
+    ["Subject and verb agreement", "The number of cyclists on this road ___ over the past year.", ["has risen", "have risen", "are rising", "rise", "were rising"], "'The number of ...' is singular: it has risen. 'A number of ...' means 'several' and is plural."],
+    ["Determiners", "There is hardly ___ sugar left in the jar.", ["any", "some", "no", "none", "many"], "'Hardly' is already negative, so follow it with 'any'. 'Hardly no' would be a double negative, and 'many' needs a noun you can count."],
+    ["Passive -ing after a preposition", "She objected to ___ to wait outside in the rain.", ["being told", "be told", "been told", "telling", "told"], "In 'object to', 'to' is a preposition, so it takes -ing. Someone else told her, so it is passive: being told."],
+    ["Connectors", "Keep your receipt ___ you need to return the shirt.", ["in case", "in case of", "despite", "whereas", "so that"], "'In case' is followed by a subject and a verb: in case you need it. 'In case of' takes a noun: in case of fire. 'So that' gives a purpose."],
+    ["Word forms", "It was ___ of him to blame his teammates for his own mistake.", ["inconsiderate", "unconsiderate", "disconsiderate", "inconsiderately", "inconsideration"], "After 'it was' and before 'of him', use an adjective. 'Considerate' takes the prefix in-: inconsiderate."]
+  ]
+}},
+{ id: "1B", title: "Week 1, Challenge B", levels: {
+  beginner: [
+    ["Quantifiers", "There isn't ___ milk left in the fridge.", ["much", "many", "few"], "Milk cannot be counted, so use 'much'. Use 'many' and 'few' for things you can count."],
+    ["Subject and verb agreement", "The boys ___ football in the field now.", ["are playing", "is playing", "am playing"], "A plural subject takes 'are': the boys are playing."],
+    ["Pronouns", "This is ___ bag, and that one is yours.", ["my", "mine", "me"], "Before a noun, use my, your, his, her, our, their. 'Mine' stands alone: that bag is mine."],
+    ["Comparison", "My sister is ___ than me.", ["taller", "tall", "tallest"], "To compare two people or things, use -er + than. Use -est for three or more."],
+    ["Simple past", "He ___ his wallet on the bus yesterday.", ["left", "leaved", "leave"], "'Yesterday' needs the simple past, and 'leave' is irregular: leave, left."],
+    ["Base verbs", "She can ___ very fast.", ["run", "runs", "running"], "After can, will, should and must, use the plain verb with no ending."],
+    ["Prepositions of time", "My birthday is ___ 5 March.", ["on", "in", "at"], "Use 'on' for a day or a date: on Monday, on 5 March. Use 'in' for a month: in March."],
+    ["Articles and determiners", "___ shoes are too small for me.", ["These", "This", "That"], "'These' and 'those' go with plural nouns. 'This' and 'that' go with singular nouns."],
+    ["Relative pronouns", "The girl ___ won the race is my cousin.", ["who", "which", "whose"], "Use 'who' for people and 'which' for things. 'Whose' shows belonging."],
+    ["Simple present", "The sun ___ in the east.", ["rises", "rise", "rising"], "A fact that is always true takes the simple present, and 'the sun' is singular: it rises."]
+  ],
+  intermediate: [
+    ["Subject and verb agreement", "Each of the students ___ a locker.", ["has", "have", "having", "have had"], "'Each' is singular, even when a plural noun follows it: each of the students has."],
+    ["Pronouns", "My neighbours painted ___ front door bright red.", ["their", "there", "they", "them"], "'Their' shows belonging. 'There' is a place, 'they' does the action and 'them' receives it."],
+    ["Present perfect", "We ___ in this flat since 2019.", ["have lived", "live", "lived", "are living"], "'Since' joins the past to now, so use has or have + past participle."],
+    ["Base verbs", "The sad ending made everyone ___.", ["cry", "cried", "crying", "to cry"], "After make + person or let + person, use the plain verb: it made everyone cry."],
+    ["-ed and -ing adjectives", "The lecture was so ___ that two boys fell asleep.", ["boring", "bored", "bore", "boredom"], "-ing describes what causes the feeling (a boring lecture). -ed describes who feels it (bored boys)."],
+    ["Passive", "The old bridge ___ in 1932.", ["was built", "built", "has been built", "was building"], "The bridge did not do the building, so use was + participle. 'In 1932' is a finished time, so 'has been' does not fit."],
+    ["Comparison", "This is the ___ of the two routes.", ["shorter", "shortest", "short", "more short"], "Between two things, use -er. Keep -est for three or more."],
+    ["Reported speech", "Last Monday, she said that she ___ us the next day.", ["would call", "will call", "calls", "has called"], "When 'said' is in the past, 'will' becomes 'would'. Here the next day is also over."],
+    ["Prepositions", "The coach insisted ___ starting the practice early.", ["on", "in", "for", "at"], "Learn the pair together: insist on, depend on, rely on."],
+    ["Pronouns", "The secret is between you and ___.", ["me", "I", "my", "myself"], "'Between' is a preposition, so use the object form: between you and me."]
+  ],
+  advanced: [
+    ["Participle phrases", "The bridge ___ the river was built by hand.", ["spanning", "spans", "spanned", "span", "is spanning"], "The sentence already has its main verb, 'was built'. The first part only describes the bridge: (that is) spanning the river."],
+    ["Subject and verb agreement", "Neither the teacher nor the students ___ aware of the change.", ["were", "was", "is", "has been", "is being"], "With neither ... nor, the verb agrees with the nearer subject. Here that is 'the students', so it is plural."],
+    ["Wishes", "I wish I ___ more time to finish the painting yesterday.", ["had had", "had", "have", "have had", "would have"], "For a wish about the past, use had + past participle: I wish I had had more time."],
+    ["Modal verbs", "The lights are off, so they ___ home already.", ["must have gone", "must go", "must went", "must have went", "must going"], "For a confident guess about the past, use must have + past participle: go, went, gone."],
+    ["Pronouns", "The prize will go to ___ finishes first.", ["whoever", "whomever", "whom", "who", "whose"], "The word must be the subject of 'finishes', so use 'whoever', even after 'to'. Test it with he or him: he finishes, so whoever."],
+    ["Comparison", "Of the three plans, this one is the ___ expensive.", ["least", "less", "lesser", "little", "fewest"], "For three or more things, use 'the most' or 'the least'. 'Less' compares only two."],
+    ["Prepositions", "The new rule prohibits visitors ___ feeding the monkeys.", ["from", "to", "against", "of", "for"], "The pattern is prohibit someone from doing something. Compare: forbid someone to do something."],
+    ["Adjective or adverb", "It was a ___ difficult climb, even for experts.", ["surprisingly", "surprising", "surprised", "surprise", "surprises"], "Only an adverb can describe an adjective: surprisingly difficult."],
+    ["Passive", "Three new stations ___ on this line since last year.", ["have been opened", "has been opened", "were opened", "are opened", "had opened"], "'Since' needs the present perfect, the subject is plural, and the stations receive the action: have been opened."],
+    ["Connectors", "No sooner had the rain stopped ___ the children ran outside.", ["than", "when", "then", "as", "while"], "The pair is fixed: no sooner ... than. Compare: hardly ... when."]
+  ]
+}}
+];
+
+</script><script>
+/* The garden. Everything is drawn in code, so no picture or licence is needed. */
+(function(){
+const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>1-Math.pow(1-t,3);
+const back=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const THEMES={
+ storybook:{name:"Storybook day",sky:["#8fd3f4","#d9f2ef","#fff3d6"],hills:["#bfe3b4","#97cf8d","#74b96c"],ground:["#69b15f","#3f8a4a"],trunk:"#7a4f32",bark:"#a4714a",leaf:["#4caf50","#66bb6a","#8bc34a","#2e9e5b"],bloom:["#ff8fb8","#ffb3cd","#fff0f5"],flowers:["#ff7043","#ffca28","#ab47bc","#ef5350","#42a5f5"],sun:"#ffd54f",cloud:"#ffffff",water:"#4fc3f7",stars:0,fire:0},
+ moonlit:{name:"Moonlit glow",sky:["#141b41","#31356e","#6b4d8a"],hills:["#2b3a67","#24335a","#1c2a4a"],ground:["#1f4d4a","#12302f"],trunk:"#4a3b5c",bark:"#6d5a86",leaf:["#2fa38a","#3dbf9f","#58d6b0","#1f8a78"],bloom:["#ffe08a","#b7f7ff","#fff7d1"],flowers:["#7ee8fa","#ffd36e","#c79bff","#ff9ecb","#8affc1"],sun:"#fdf6d8",cloud:"#59609b",water:"#8be9ff",stars:1,fire:1,glow:1,moon:1},
+ papercut:{name:"Paper cut-out",sky:["#fbe3c4","#fbe3c4","#fdf0dc"],hills:["#f3b48b","#e58c73","#c9655f"],ground:["#3c7a74","#3c7a74"],trunk:"#5b3a3a",bark:"#5b3a3a",leaf:["#2f8f83","#57b09a","#f0b64d","#1f6f78"],bloom:["#ef6f6c","#fff4e0","#f7a072"],flowers:["#ef6f6c","#f0b64d","#fff4e0","#f7a072","#8fc1b5"],sun:"#ef6f6c",cloud:"#fff8ec",water:"#5aa9c9",stars:0,fire:0,flat:1},
+ sakura:{name:"Cherry blossom dawn",sky:["#f7c6d9","#fde2e4","#fff1e0"],hills:["#d9c2e0","#c3a7d1","#a78fc0"],ground:["#8fbf8a","#5f9a70"],trunk:"#5d4048",bark:"#85606a",leaf:["#f6a5c0","#f9bfd2","#fbd5e0","#a8cf8e"],bloom:["#ffffff","#ff8fb1","#ffd1de"],flowers:["#ffffff","#ff8fb1","#ffd36e","#c79bff","#f6a5c0"],sun:"#ffb385",cloud:"#fff7f8",water:"#7cc6e6",stars:0,fire:0,petals:1}
+};
+function sprite(size,fn){const c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");x.translate(size/2,size/2);fn(x,size/2);return c}
+
+class Garden{
+ constructor(canvas,opt={}){
+  this.c=canvas;this.x=canvas.getContext("2d");this.bare=!!opt.bare;this.seed=opt.seed||11;this.still=!!opt.still;
+  this.calm=opt.calm??(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  this.g=0;this.goal=0;this.from=0;this.gt=1;this.p=[];this.sway=0;this.rain=0;this.can=null;this.night=0;this.nightGoal=0;this.rainbow=0;this.t=0;
+  this.life={butterflies:0,bird:0,nest:0,fire:0};this.birdFly=0;this.fish=0;this.onSound=opt.onSound||(()=>{});
+  this.setTheme(opt.theme||"storybook");this.build();this.resize();
+ }
+ setTheme(n){this.themeName=THEMES[n]?n:"storybook";const T=this.T=THEMES[this.themeName];
+  this.leafS=T.leaf.map(col=>sprite(64,(x,r)=>{ if(!T.flat){x.shadowColor="rgba(0,0,0,.18)";x.shadowBlur=3;x.shadowOffsetY=2}
+    for(let i=0;i<5;i++){x.save();x.rotate(i*TAU/5+.3);x.fillStyle=col;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(r*.42,-r*.45,0,-r*.88);x.quadraticCurveTo(-r*.42,-r*.45,0,0);x.fill();if(!T.flat){x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=1.4;x.beginPath();x.moveTo(0,-4);x.lineTo(0,-r*.7);x.stroke()}x.restore()}}));
+  this.bloomS=T.bloom.map((col,k)=>sprite(64,(x,r)=>{if(T.glow){x.shadowColor=col;x.shadowBlur=14}else if(!T.flat){x.shadowColor="rgba(120,30,60,.25)";x.shadowBlur=3}
+    for(let i=0;i<5;i++){x.save();x.rotate(i*TAU/5);x.fillStyle=col;x.beginPath();x.ellipse(0,-r*.42,r*.27,r*.38,0,0,TAU);x.fill();x.restore()}x.shadowBlur=0;x.fillStyle=k==1&&T.glow?"#fff":"#ffc94d";x.beginPath();x.arc(0,0,r*.2,0,TAU);x.fill()}));
+ }
+ build(){const r=rng(this.seed),MAX=7;this.MAX=MAX;
+  const mk=(d,ang,len)=>{const n={d,ang,len,ph:r()*TAU,birth:d===0?0:.05+.68*Math.pow(d/MAX,.85)+r()*.05,kids:[],leaves:[],blooms:[]};
+   if(d<MAX){const k=d===0?3:(r()<.32&&d<5?3:2);for(let i=0;i<k;i++){const s=k===2?(i?1:-1):i-1;n.kids.push(mk(d+1,s*(.36+r()*.26)+(r()-.5)*.2-(d>2?Math.sign(ang)*0:0),len*(.74+r()*.13)*(s===0?1.03:1)))}}
+   if(d>=3)for(let i=0;i<(d>=5?1:1);i++)n.leaves.push({o:.35+r()*.7,k:r()*this.T.leaf.length|0,s:.8+r()*.6,a:r()*TAU,dx:(r()-.5)*14,dy:(r()-.5)*14});
+   if(d>=4&&r()<.62)n.blooms.push({k:r()*3|0,s:.55+r()*.45,a:r()*TAU,when:.62+r()*.33,dx:(r()-.5)*16,dy:(r()-.5)*16});return n};
+  this.tree=mk(0,0,66);
+  this.fl=[...Array(11)].map((_,i)=>({x:(i+.5+(r()-.5)*.6)/11,y:.25+r()*.6,k:r()*5|0,s:.8+r()*.5,open:0,goal:0,at:r()*.85+.08}));
+  this.cl=[...Array(3)].map((_,i)=>({x:.12+i*.36+r()*.1,y:.1+r()*.12,s:.8+r()*.5,v:.004+r()*.004,puff:0}));
+  this.st=[...Array(60)].map(()=>({x:r(),y:r()*.6,s:.5+r()*1.4,p:r()*TAU}));
+  this.bf=[...Array(5)].map((_,i)=>({p:r()*TAU,q:r()*TAU,k:i}));this.ff=[...Array(16)].map(()=>({p:r()*TAU,q:r()*TAU,x:r(),y:r()}));
+ }
+ resize(w,h,dpr){const b=this.c.getBoundingClientRect?this.c.getBoundingClientRect():{};this.W=w||b.width||400;this.H=h||b.height||400;this.dpr=dpr||Math.min(2,window.devicePixelRatio||1);
+  this.c.width=Math.round(this.W*this.dpr);this.c.height=Math.round(this.H*this.dpr);this.u=Math.min(this.W/390,this.H/370);this.gy=this.H*(this.bare?.9:.83);this.cx=this.W/2}
+ start(){if(this.raf)return;let last=performance.now();const f=n=>{const dt=Math.max(0,Math.min(.05,(n-last)/1000));last=n;this.raf=requestAnimationFrame(f);this.step(dt);this.draw()};this.raf=requestAnimationFrame(f)}
+ stop(){cancelAnimationFrame(this.raf);this.raf=0}
+ setGrowth(v,now){this.goal=clamp(v);if(now){this.g=this.from=this.goal;this.gt=1}else{this.from=this.g;this.gt=0}}
+ water(golden,next){this.can={t:0,golden,next,done:false}}
+ miss(){this.sway=1;this.rain=0;for(let i=0;i<4;i++)this.add("leaf",this.cx+(Math.random()-.5)*80*this.u,this.gy-this.height()*.7)}
+ height(){return (30+225*ease(this.g))*this.u}
+ add(k,x,y,o={}){if(this.p.length>420)return;const u=this.u,R=Math.random;const b={k,x,y,vx:(R()-.5)*60*u,vy:0,l:1,d:.5,a:R()*TAU,va:(R()-.5)*5,s:u*(3+R()*3),c:"#fff"};
+  if(k==="leaf"||k==="petal"){b.vy=(18+R()*18)*u;b.vx=(R()-.4)*36*u;b.d=.22;b.c=(k==="leaf"?this.T.leaf:this.T.bloom)[R()*3|0]}
+  if(k==="spark"){b.vy=-(30+R()*60)*u;b.d=1;b.c=["#fff6b0","#ffd54f","#ffffff"][R()*3|0]}
+  if(k==="confetti"){b.vx=(R()-.5)*330*u;b.vy=-(140+R()*260)*u;b.d=.36;b.c=["#ef6f6c","#ffca28","#4fc3f7","#8bc34a","#ba68c8"][R()*5|0];b.s=u*(4+R()*4)}
+  this.p.push(Object.assign(b,o))}
+ celebrate(n=110){for(let i=0;i<n;i++)this.add("confetti",this.cx+(Math.random()-.5)*60*this.u,this.gy-this.height()*.5)}
+ finale(right,total){const s=right/total;this.setGrowth(Math.max(.03,s));this.life.butterflies=s>=.9?5:s>=.6?2:s>=.3?1:0;this.life.bird=s>=.6?1:0;this.life.nest=s>=.8?1:0;this.rainbow=s>=1?1:0;this.life.fire=s>=.8?1:0;
+  this.fl.forEach((f,i)=>f.goal=i/11<s?1:0);if(s<.3)this.rain=2.5;return Garden.tier(right,total)}
+ static tier(r,n){const s=r/n;return s>=1?{id:5,name:"Full Bloom",line:"A perfect garden, rainbow and all.",msg:"You did it! Every single one."}:s>=.8?{id:4,name:"Blossom Tree",line:"Your tree is in flower, and a bird has moved in.",msg:"Brilliant work!"}:s>=.6?{id:3,name:"Leafy Tree",line:"Strong branches and plenty of shade.",msg:"Well done, that is a proper tree!"}:s>=.3?{id:2,name:"Young Sapling",line:"The roots are down. Now it needs more water.",msg:"Good start, keep watering!"}:{id:1,name:"First Sprout",line:"Every big tree began like this.",msg:"You finished, and that is how trees begin!"}}
+ step(dt){this.t+=dt*(this.calm?.35:1);const u=this.u;
+  if(this.gt<1){this.gt=Math.min(1,this.gt+dt/1.3);this.g=lerp(this.from,this.goal,back(this.gt))}
+  this.sway*=Math.exp(-dt*1.6);this.night+=(this.nightGoal-this.night)*Math.min(1,dt*2.5);
+  if(this.can){const c=this.can;c.t+=dt;if(c.t>.45&&c.t<1.55)for(let i=0;i<2;i++){const s=this.spout();this.p.push({k:"drop",x:s.x,y:s.y,vx:-(40+Math.random()*45)*u,vy:(10+Math.random()*30)*u,l:1,d:.8,a:0,va:0,s:u*(2+Math.random()*1.8),c:c.golden?"#ffd54f":this.T.water})}
+   if(c.t>1.25&&!c.done){c.done=true;c.next&&c.next();for(let i=0;i<(c.golden?46:24);i++)this.add("spark",this.cx+(Math.random()-.5)*150*u,this.gy-Math.random()*this.height())}
+   if(c.t>2.1)this.can=null}
+  if(this.rain>0){this.rain-=dt;for(let i=0;i<3;i++)this.p.push({k:"drop",x:Math.random()*this.W,y:-5,vx:-10*u,vy:260*u,l:1,d:.4,a:0,va:0,s:u*1.7,c:this.T.water})}
+  if(this.T.petals&&this.g>.3&&Math.random()<dt*2)this.add("petal",Math.random()*this.W,-6);else if(this.g>.85&&Math.random()<dt*.8)this.add("petal",this.cx+(Math.random()-.5)*160*u,this.gy-this.height()*.8);
+  for(const b of this.p){b.l-=b.d*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;if(b.k==="drop"){b.vy+=520*u*dt;if(b.y>this.gy+8*u)b.l=0}if(b.k==="confetti"){b.vy+=360*u*dt;b.vx*=.985}if(b.k==="petal"||b.k==="leaf")b.x+=Math.sin(b.a+this.t*2)*16*u*dt}
+  this.p=this.p.filter(b=>b.l>0);
+  for(const f of this.fl)f.open+=(f.goal-f.open)*Math.min(1,dt*5);for(const c of this.cl){c.x+=c.v*dt*2;if(c.x>1.2)c.x=-.2;c.puff*=Math.exp(-dt*3)}
+  if(this.birdFly>0)this.birdFly=Math.max(0,this.birdFly-dt/3.2);if(this.fish>0)this.fish=Math.max(0,this.fish-dt/1.1)}
+ spout(){return{x:this.cx+58*this.u,y:this.gy-Math.min(this.height()+18*this.u,this.gy*.62)*.62-34*this.u}}
+ sunPos(){return{x:this.W*.84,y:this.H*.15,r:23*this.u}}
+ pond(){return{x:this.W*.17,y:this.gy+(this.H-this.gy)*.55,rx:40*this.u,ry:Math.min(13*this.u,(this.H-this.gy)*.3)}}
+ birdPos(){const f=this.birdFly,hx=this.cx+48*this.u,hy=this.gy-this.height()*.72;if(!f)return{x:hx,y:hy};const a=(1-f)*TAU;return{x:hx+Math.sin(a)*120*this.u,y:hy-Math.sin(a/2)*70*this.u,fly:1}}
+ flower(f){const gh=this.H-this.gy;return{x:f.x*this.W,y:this.gy+gh*f.y*.8+4*this.u}}
+ hidden(f,p){const q=this.pond(),u=this.u;return(Math.abs(p.x-this.cx)<38*u&&f.y<.3)||(Math.abs(p.x-q.x)<q.rx+7*u&&p.y>q.y-q.ry-3*u&&p.y-22*u<q.y+q.ry)}
+ draw(){const x=this.x,u=this.u,W=this.W,H=this.H,T=this.T,gy=this.gy;x.setTransform(this.dpr,0,0,this.dpr,0,0);x.clearRect(0,0,W,H);
+  if(!this.bare){let g=x.createLinearGradient(0,0,0,gy);T.sky.forEach((c,i)=>g.addColorStop(i/2,c));x.fillStyle=g;x.fillRect(0,0,W,H);
+   const dark=T.stars?1:this.night;if(this.night>.01){x.fillStyle=T.moon?`rgba(255,190,150,${this.night*.35})`:`rgba(18,24,66,${this.night*.72})`;x.fillRect(0,0,W,H)}
+   if(dark>.05)for(const s of this.st){x.globalAlpha=dark*(.4+.6*Math.abs(Math.sin(this.t+s.p)));x.fillStyle="#fff";x.beginPath();x.arc(s.x*W,s.y*gy,s.s*u,0,TAU);x.fill()}x.globalAlpha=1;
+   const s=this.sunPos();if(!T.flat){g=x.createRadialGradient(s.x,s.y,s.r*.5,s.x,s.y,s.r*3.2);g.addColorStop(0,T.sun+"aa");g.addColorStop(1,T.sun+"00");x.fillStyle=g;x.fillRect(s.x-s.r*4,s.y-s.r*4,s.r*8,s.r*8)}
+   if(!T.moon&&this.night<.5){x.save();x.translate(s.x,s.y);x.rotate(this.t*.15);x.strokeStyle=T.sun;x.lineWidth=3.4*u;x.lineCap="round";for(let i=0;i<10;i++){x.rotate(TAU/10);x.beginPath();x.moveTo(s.r*1.28,0);x.lineTo(s.r*(1.5+.1*Math.sin(this.t*2+i)),0);x.stroke()}x.restore()}
+   x.fillStyle=!T.moon&&this.night>.5?"#fdf6d8":T.sun;x.beginPath();x.arc(s.x,s.y,s.r,0,TAU);x.fill();
+   if(T.moon||this.night>.5){x.fillStyle="rgba(190,180,150,.35)";[[-.3,-.2,.2],[.25,.3,.26],[.3,-.35,.12]].forEach(k=>{x.beginPath();x.arc(s.x+k[0]*s.r,s.y+k[1]*s.r,k[2]*s.r,0,TAU);x.fill()})}
+   if(this.rainbow){const R=Math.min(W*.47,gy*.86);["#ef5350","#ffa726","#ffee58","#66bb6a","#42a5f5","#ab47bc"].forEach((c,i)=>{x.globalAlpha=.5;x.strokeStyle=c;x.lineWidth=6*u;x.beginPath();x.arc(this.cx,gy,R-i*6*u,Math.PI,TAU);x.stroke()});x.globalAlpha=1}
+   for(const c of this.cl){x.globalAlpha=.9;x.fillStyle=T.cloud;const cx=c.x*W,cy=c.y*H,k=c.s*u*(1+c.puff*.25);if(T.flat){x.shadowColor="rgba(90,40,20,.18)";x.shadowOffsetY=4;x.shadowBlur=5}x.beginPath();[[-20,3,12],[-4,-4,17],[14,1,13],[27,5,8]].forEach(a=>{x.moveTo(cx+a[0]*k+a[2]*k,cy+a[1]*k);x.arc(cx+a[0]*k,cy+a[1]*k,a[2]*k,0,TAU)});x.fill();x.shadowColor="transparent";x.globalAlpha=1}
+   T.hills.forEach((c,i)=>{x.fillStyle=c;if(T.flat){x.shadowColor="rgba(60,20,20,.3)";x.shadowBlur=10;x.shadowOffsetY=-3}x.beginPath();x.moveTo(-9,H);for(let a=0;a<=W+20;a+=14)x.lineTo(a-9,gy-(52-i*17)*u-Math.sin(a/W*(4+i*1.7)+i*2.1)*(17-i*3)*u);x.lineTo(W+9,H);x.fill();x.shadowColor="transparent"});
+   g=x.createLinearGradient(0,gy,0,H);g.addColorStop(0,T.ground[0]);g.addColorStop(1,T.ground[1]);x.fillStyle=g;if(T.flat){x.shadowColor="rgba(30,20,20,.35)";x.shadowBlur=12;x.shadowOffsetY=-3}x.beginPath();x.moveTo(-9,H+9);x.lineTo(-9,gy+4*u);x.quadraticCurveTo(W/2,gy-12*u,W+9,gy+4*u);x.lineTo(W+9,H+9);x.fill();x.shadowColor="transparent";
+   const p=this.pond();x.fillStyle="rgba(0,0,0,.12)";x.beginPath();x.ellipse(p.x,p.y+2*u,p.rx+3*u,p.ry+2*u,0,0,TAU);x.fill();x.fillStyle=T.water;x.beginPath();x.ellipse(p.x,p.y,p.rx,p.ry,0,0,TAU);x.fill();x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=1.3*u;for(let i=0;i<2;i++){const q=(this.t*.35+i*.5)%1;x.globalAlpha=1-q;x.beginPath();x.ellipse(p.x,p.y,p.rx*q*.8,p.ry*q*.8,0,0,TAU);x.stroke()}x.globalAlpha=1;
+   if(this.fish>0){const q=1-this.fish,fx=p.x-18*u+36*u*q,fy=p.y-Math.sin(q*Math.PI)*42*u;x.save();x.translate(fx,fy);x.rotate(lerp(-.9,.9,q));x.fillStyle="#ff8a50";x.beginPath();x.ellipse(0,0,9*u,4.6*u,0,0,TAU);x.fill();x.beginPath();x.moveTo(-7*u,0);x.lineTo(-14*u,-5*u);x.lineTo(-14*u,5*u);x.fill();x.fillStyle="#222";x.beginPath();x.arc(5*u,-1*u,1.1*u,0,TAU);x.fill();x.restore()}
+  }
+  // mound and tree
+  x.fillStyle=T.flat?"#5b3a3a":"#6d4a33";x.beginPath();x.ellipse(this.cx,gy+3*u,32*u,8*u,0,0,TAU);x.fill();if(this.can&&this.can.t>.7){x.fillStyle="rgba(40,25,15,.35)";x.beginPath();x.ellipse(this.cx,gy+3*u,24*u,6*u,0,0,TAU);x.fill()}
+  this.lv=[];this.bl=[];const G=Math.max(.02,this.g),scale=u*(.3+.7*ease(clamp(G)));this.branch(this.tree,this.cx,gy+2*u,-Math.PI/2,scale,G);
+  for(const l of this.lv){x.save();x.translate(l[0],l[1]);x.rotate(l[2]);const s=l[3];x.drawImage(this.leafS[l[4]],-s,-s,s*2,s*2);x.restore()}
+  for(const l of this.bl){x.save();x.translate(l[0],l[1]);x.rotate(l[2]);const s=l[3];x.drawImage(this.bloomS[l[4]],-s,-s,s*2,s*2);x.restore()}
+  if(this.life.nest&&this.g>.7){const nx=this.cx+48*u,ny=gy-this.height()*.72+9*u;x.fillStyle="#8d6238";x.beginPath();x.ellipse(nx,ny,14*u,7*u,0,0,Math.PI);x.fill();x.strokeStyle="#b98a55";x.lineWidth=2*u;for(let i=0;i<4;i++){x.beginPath();x.moveTo(nx-13*u+i*3*u,ny+i*1.4*u);x.lineTo(nx+13*u-i*3*u,ny+i*1.6*u);x.stroke()}}
+  if(this.life.bird)this.bird();
+  if(!this.bare){for(const f of this.fl){const p=this.flower(f);if(this.hidden(f,p))continue;const h=(10+9*f.open)*f.s*u,s=Math.sin(this.t*1.5+f.at*9)*1.6*u;x.strokeStyle=T.flat?"#1f5c58":"#2e7d4f";x.lineWidth=2*u;x.beginPath();x.moveTo(p.x,p.y);x.quadraticCurveTo(p.x,p.y-h*.6,p.x+s,p.y-h);x.stroke();
+    const r=(1.8+4.6*back(clamp(f.open)))*f.s*u;x.fillStyle=T.flowers[f.k];if(T.glow&&f.open>.5){x.shadowColor=T.flowers[f.k];x.shadowBlur=9}if(f.open<.1){x.beginPath();x.arc(p.x+s,p.y-h,2.6*u,0,TAU);x.fill()}else for(let i=0;i<6;i++){x.beginPath();x.arc(p.x+s+Math.cos(i*TAU/6)*r*.75,p.y-h+Math.sin(i*TAU/6)*r*.75,r*.55,0,TAU);x.fill()}x.shadowBlur=0;x.fillStyle="#fff3b0";x.beginPath();x.arc(p.x+s,p.y-h,r*.4,0,TAU);x.fill()}}
+  for(let i=0;i<this.life.butterflies;i++)this.butterfly(this.bf[i]);
+  if((this.life.fire||T.fire||this.night>.5)&&!this.bare)for(const f of this.ff){const a=.35+.65*Math.abs(Math.sin(this.t*1.3+f.p)),fx=(f.x*W+Math.sin(this.t*.4+f.p)*26*u),fy=gy-(f.y*150-10+Math.cos(this.t*.5+f.q)*14)*u;x.globalAlpha=a*(T.fire||this.night>.5?1:.55);x.fillStyle="#fff3a0";x.shadowColor="#ffe66d";x.shadowBlur=10*u;x.beginPath();x.arc(fx,fy,1.9*u,0,TAU);x.fill();x.shadowBlur=0;x.globalAlpha=1}
+  if(this.can)this.drawCan();
+  for(const b of this.p){x.globalAlpha=clamp(b.l*2);x.fillStyle=b.c;x.save();x.translate(b.x,b.y);if(b.k==="drop"){x.beginPath();x.moveTo(0,-b.s*2);x.quadraticCurveTo(b.s*1.5,b.s*.6,0,b.s);x.quadraticCurveTo(-b.s*1.5,b.s*.6,0,-b.s*2);x.fill()}
+   else if(b.k==="spark"){x.rotate(b.a);const s=b.s*1.3;x.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.35:s;x.lineTo(Math.cos(i*TAU/8)*r,Math.sin(i*TAU/8)*r)}x.fill()}
+   else if(b.k==="confetti"){x.rotate(b.a);x.fillRect(-b.s/2,-b.s*.3,b.s,b.s*.6*Math.abs(Math.cos(b.a*2))+1)}else{x.rotate(b.a);x.beginPath();x.ellipse(0,0,b.s,b.s*.55,0,0,TAU);x.fill()}x.restore()}x.globalAlpha=1}
+ branch(n,px,py,a,sc,G){const T=this.T,x=this.x,u=this.u;const k=clamp((G-n.birth)/(n.d===0?.1:.17));if(k<=0)return;
+  const w=(Math.sin(this.t*1.1+n.ph)*.012+Math.sin(this.t*7)*.03*this.sway)*(n.d+1)*(this.still?0:1);a+=n.ang+w;const L=n.len*sc*ease(k),ex=px+Math.cos(a)*L,ey=py+Math.sin(a)*L;
+  const th=Math.max(1.1*u,(15*Math.pow(.66,n.d))*u*(.22+.78*G)*(.4+.6*k));x.strokeStyle=T.trunk;x.lineCap="round";x.lineWidth=th;
+  if(n.d===0&&!T.flat&&G>.25){x.beginPath();x.moveTo(px-th*.95,py+3*u);x.quadraticCurveTo(px-th*.35,py-6*u,ex-th*.36,ey);x.lineTo(ex+th*.36,ey);x.quadraticCurveTo(px+th*.35,py-6*u,px+th*.95,py+3*u);x.fillStyle=T.trunk;x.fill()}
+  const bx=(px+ex)/2+Math.sin(n.ph)*L*.06,by=(py+ey)/2;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(bx,by,ex,ey);x.stroke();
+  if(n.d<4&&!T.flat){x.strokeStyle=T.bark;x.lineWidth=th*.28;x.beginPath();x.moveTo(px-th*.18,py);x.quadraticCurveTo(bx-th*.18,by,ex-th*.18,ey);x.stroke()}
+  const kid=n.kids.length?clamp((G-n.kids[0].birth)/.17):0;
+  if(kid<.75&&n.d<this.MAX){const s=(11+4*k)*u*(1-kid)*(this.g<.16?1.25:1);if(s>1){this.lv.push([ex+Math.cos(a-.9)*s*.7,ey+Math.sin(a-.9)*s*.7,a+.6,s,0],[ex+Math.cos(a+.9)*s*.7,ey+Math.sin(a+.9)*s*.7,a+2.2,s,1])}}
+  for(const l of n.leaves){const s=clamp((G-n.birth-.06)/.16);if(s>0)this.lv.push([lerp(px,ex,l.o)+l.dx*u*s,lerp(py,ey,l.o)+l.dy*u*s,l.a+w*4,13.5*l.s*u*back(s),l.k])}
+  for(const b of n.blooms){const s=clamp((G-b.when)/.1);if(s>0)this.bl.push([ex+b.dx*u*.6,ey+b.dy*u*.6,b.a+w*3,11.5*b.s*u*back(s),b.k])}
+  for(const c of n.kids)this.branch(c,ex,ey,a,sc,G)}
+ drawCan(){const x=this.x,u=this.u,c=this.can,s=this.spout(),inn=ease(clamp(c.t/.4)),out=ease(clamp((c.t-1.7)/.4)),tilt=-.55*ease(clamp((c.t-.3)/.25))*(1-out);x.save();x.translate(s.x+52*u+(1-inn+out)*150*u,s.y-3*u);x.rotate(tilt);const A=c.golden?"#ffc93c":"#4d96c9",B=c.golden?"#e0a100":"#2f6f9f";
+  x.lineJoin="round";x.strokeStyle=B;x.lineWidth=5*u;x.beginPath();x.arc(20*u,2*u,17*u,-1.4,1.5);x.stroke();x.lineWidth=6.5*u;x.beginPath();x.moveTo(-14*u,12*u);x.lineTo(-40*u,-9*u);x.stroke();x.fillStyle=A;x.beginPath();x.ellipse(-42*u,-11*u,4.5*u,9*u,-.75,0,TAU);x.fill();
+  x.beginPath();x.moveTo(-17*u,-15*u);x.lineTo(17*u,-15*u);x.lineTo(20*u,21*u);x.lineTo(-20*u,21*u);x.closePath();x.fill();x.fillStyle="rgba(255,255,255,.3)";x.fillRect(-11*u,-11*u,5*u,27*u);x.fillStyle=B;x.beginPath();x.ellipse(0,-15*u,17*u,4.5*u,0,0,TAU);x.fill();x.restore()}
+ bird(){const x=this.x,u=this.u,b=this.birdPos(),f=b.fly?Math.sin(this.t*22)*.9:0;x.save();x.translate(b.x,b.y+(b.fly?0:Math.sin(this.t*3)*1.2*u));x.fillStyle="#e8583f";x.beginPath();x.ellipse(0,0,10*u,7.5*u,-.2,0,TAU);x.fill();x.beginPath();x.moveTo(-8*u,1*u);x.lineTo(-19*u,-1*u);x.lineTo(-17*u,6*u);x.fill();x.beginPath();x.arc(8*u,-6*u,5.6*u,0,TAU);x.fill();x.fillStyle="#ffe0b8";x.beginPath();x.ellipse(3*u,3*u,5.5*u,4*u,-.2,0,TAU);x.fill();x.fillStyle="#b73d28";x.save();x.rotate(f);x.beginPath();x.ellipse(-3*u,-1*u,7*u,4*u,.2,0,TAU);x.fill();x.restore();x.fillStyle="#ffb300";x.beginPath();x.moveTo(13*u,-7*u);x.lineTo(19*u,-5*u);x.lineTo(13*u,-3.4*u);x.fill();x.fillStyle="#1b1b1b";x.beginPath();x.arc(9.5*u,-7*u,1.3*u,0,TAU);x.fill();x.restore()}
+ bfPos(b){return{x:this.cx+Math.sin(this.t*.45+b.p)*(110+b.k*12)*this.u,y:this.gy-(70+b.k*24+Math.sin(this.t*.8+b.q)*34)*this.u}}
+ butterfly(b){const x=this.x,u=this.u,p=this.bfPos(b),f=.35+.65*Math.abs(Math.sin(this.t*7+b.p));x.save();x.translate(p.x,p.y);x.rotate(Math.sin(this.t+b.p)*.4);x.fillStyle=this.T.flowers[b.k];for(const s of[-1,1]){x.beginPath();x.ellipse(s*5.5*u*f,-2.6*u,6*u*f,5.2*u,s*.5,0,TAU);x.ellipse(s*4*u*f,3.8*u,4*u*f,3.6*u,-s*.4,0,TAU);x.fill()}x.fillStyle="#3b2b2b";x.fillRect(-.9*u,-5*u,1.8*u,10*u);x.restore()}
+ tap(px,py){const u=this.u,near=(o,r)=>Math.hypot(px-o.x,py-o.y)<r*u,S=this.onSound;
+  if(this.life.bird&&near(this.birdPos(),24)){this.birdFly=1;S("chirp");return"The bird takes a lap of the garden."}
+  for(let i=0;i<this.life.butterflies;i++)if(near(this.bfPos(this.bf[i]),20)){this.bf[i].p+=2;S("pop");return"The butterfly flutters off."}
+  const s=this.sunPos();if(near(s,40)){this.nightGoal=this.nightGoal?0:1;S("chime");return this.nightGoal?"The light changes.":"Back to how it was."}
+  for(const c of this.cl)if(near({x:c.x*this.W,y:c.y*this.H},38)){c.puff=1;this.rain=2.2;S("water");return"A little rain for the roots."}
+  const p=this.pond();if(near(p,38)){this.fish=1;S("splash");return"Splash! Someone lives in there."}
+  for(const f of this.fl){const q=this.flower(f);if(!this.hidden(f,q)&&Math.hypot(px-q.x,py-(q.y-12*u))<19*u){f.goal=f.goal?0:1;if(f.goal)f.k=(f.k+1)%5;S("pop");return f.goal?"A flower opens.":"The flower closes."}}
+  if(Math.abs(px-this.cx)<120*u&&py<this.gy+8*u&&py>this.gy-this.height()-20*u){this.sway=1.3;S("rustle");for(let i=0;i<12;i++)this.add(this.g>.68?"petal":"leaf",this.cx+(Math.random()-.5)*150*u,this.gy-this.height()*(.45+Math.random()*.5));return"The leaves rustle."}
+  this.add("spark",px,py);return""}
+ /* a clean picture of this garden, with a name plate */
+ picture(w,h,o={}){const c=document.createElement("canvas"),g=new Garden(c,{theme:this.themeName,seed:this.seed,bare:o.bare,still:true});g.resize(w,h,1);g.g=this.goal;g.life=this.life;g.rainbow=this.rainbow;g.night=this.nightGoal;g.t=2.2;g.fl.forEach((f,i)=>{f.open=this.fl[i].goal;f.k=this.fl[i].k});g.draw();
+  if(o.lines){const x=g.x,s=w/1080;x.setTransform(1,0,0,1,0,0);const bh=230*s;x.fillStyle="rgba(255,250,236,.94)";const bx=70*s,by=h-bh-55*s,bw=w-140*s,r=36*s;x.beginPath();x.roundRect?x.roundRect(bx,by,bw,bh,r):x.rect(bx,by,bw,bh);x.fill();x.textAlign="center";x.fillStyle="#1f4d3a";const fit=(t,z,f)=>{let q=z*s;do{x.font=f.replace("Z",q+"px");q-=2}while(x.measureText(t).width>bw-60*s&&q>14);};
+   fit(o.lines[0],66,"bold Z Georgia, serif");x.fillText(o.lines[0],w/2,by+88*s);fit(o.lines[1],40,"600 Z 'Trebuchet MS', sans-serif");x.fillStyle="#c2571a";x.fillText(o.lines[1],w/2,by+144*s);fit(o.lines[2],30,"Z 'Trebuchet MS', sans-serif");x.fillStyle="#51635a";x.fillText(o.lines[2],w/2,by+192*s)}
+  return c}
+}
+window.Garden=Garden;window.GARDEN_THEMES=THEMES;
+})();
+
+</script><script>
+(function(){
+const C=Object.assign({endpoint:"",minQuestions:10,secondsPerQuestion:60,style:"storybook",letStudentsPickStyle:true,classes:[]},window.GG_CONFIG);
+const $=s=>document.querySelector(s),view=$("#view"),url=new URLSearchParams(location.search),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const mem={};/* used when the phone blocks storage */
+const store={get(k,d){if(k in mem)return mem[k];try{const v=localStorage.getItem("gg."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("gg."+k,JSON.stringify(v));delete mem[k]}catch(e){mem[k]=v}},del(k){delete mem[k];try{localStorage.removeItem("gg."+k)}catch(e){}}};
+const LEVELS={beginner:["Beginner","3 choices, the basics",.3],intermediate:["Intermediate","4 choices, trickier options",.62],advanced:["Advanced","5 choices, the toughest rules",1]};
+const LET="ABCDE",shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=new Date().toLocaleDateString("en-CA"),ALL=window.CHALLENGES.filter(c=>!c.opens||c.opens<=today);
+let me=store.get("me",{name:"",klass:""}),S=null,shown=0,tick=0,lock=false,tg=null,popup=null;
+
+/* ---- sound, made by the browser itself ---- */
+let ac=null,mute=store.get("mute",false);
+function audio(){if(mute)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();return ac}catch(e){return null}}
+function tone(f,t=0,d=.18,v=.16,type="sine",to){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(a.destination);o.start(n);o.stop(n+d+.03)}
+function hiss(t,d,f,v){const a=audio();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/x.length);const s=a.createBufferSource(),l=a.createBiquadFilter(),g=a.createGain();s.buffer=b;l.type="bandpass";l.frequency.value=f;g.gain.value=v;s.connect(l).connect(g).connect(a.destination);s.start(a.currentTime+t)}
+const SFX={right(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.085,.32,.15,"triangle"));tone(1568,.36,.4,.06)},gold(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.07,.36,.15,"triangle"));[1568,2093].forEach((f,i)=>tone(f,.4+i*.1,.5,.06))},wrong(){tone(294,0,.22,.12,"triangle");tone(233,.16,.34,.12,"triangle")},water(){hiss(0,1.1,1500,.22);for(let i=0;i<7;i++)tone(700+Math.random()*700,.1+i*.13,.09,.035,"sine",1500)},grow(){tone(220,0,.6,.08,"sine",660)},tick(){tone(900,0,.05,.06,"square")},pop(){tone(420,0,.12,.13,"sine",840)},chime(){[880,1109,1319].forEach((f,i)=>tone(f,i*.12,.5,.08))},chirp(){[0,.13,.3].forEach(t=>tone(2100,t,.1,.07,"sine",3000))},splash(){hiss(0,.4,900,.3);tone(500,.02,.2,.08,"sine",180)},rustle(){hiss(0,.5,3200,.16)},
+ fanfare(){[[523,0],[523,.14],[523,.28],[784,.42],[659,.66],[784,.84],[1047,1.02]].forEach(([f,t],i)=>{tone(f,t,i===6?1:.24,.15,"triangle");tone(f/2,t,i===6?1:.24,.09)});[1319,1568,2093].forEach((f,i)=>tone(f,1.1+i*.1,.9,.06))}};
+const play=n=>{SFX[n]&&SFX[n]()};
+const ICON={on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>',off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>'};
+const drawSnd=()=>{$("#snd").innerHTML=mute?ICON.off:ICON.on;$("#snd").setAttribute("aria-label",mute?"Sound is off. Turn on":"Sound is on. Turn off")};$("#snd").onclick=()=>{mute=!mute;store.set("mute",mute);drawSnd();if(!mute)play("pop")};drawSnd();
+
+/* ---- garden ---- */
+let style=url.get("style")||(C.letStudentsPickStyle&&store.get("style"))||C.style;if(!GARDEN_THEMES[style])style="storybook";
+const G=new Garden($("#garden"),{theme:style,seed:11,onSound:play});G.start();window.__G=G;
+new ResizeObserver(()=>G.resize()).observe($("#stage"));
+$("#garden").addEventListener("pointerdown",e=>{const b=e.target.getBoundingClientRect(),m=G.tap(e.clientX-b.left,e.clientY-b.top);if(m)toast(m)});
+let tt;function toast(m,ms=1900){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),ms)}
+function treeInto(cv,v,seed=11){const c=G.constructor.prototype;const n=cv.width;const g=new Garden(cv,{theme:style,seed,bare:true,still:true});g.resize(n,n,1);g.u=n/375*(v<.45?1.9:1);g.g=v;g.draw()}
+
+/* ---- Telegram ---- */
+function loadTelegram(){if(!/tgWebAppData=/.test(location.hash+location.search))return;const s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";s.onload=()=>{tg=window.Telegram&&Telegram.WebApp;if(!tg)return;tg.ready();tg.expand();try{tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch(e){}const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&!me.name){me.name=(u.first_name||"").slice(0,30);const i=$("#name");if(i&&!i.value)i.value=me.name}};document.head.appendChild(s)}
+const buzz=k=>{try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred(k);else if(navigator.vibrate&&k==="error")navigator.vibrate(60)}catch(e){}};
+const askTelegram=()=>{try{const u=tg&&tg.initDataUnsafe.user;if(u&&!u.allows_write_to_pm&&tg.requestWriteAccess)tg.requestWriteAccess()}catch(e){}};
+
+/* ---- start screen ---- */
+const key=(ch,l)=>[me.name.trim().toLowerCase(),me.klass.trim().toLowerCase(),ch,l].join("|");
+const best=(ch,l)=>store.get("done",{})[key(ch,l)];
+const hwDone=ch=>Object.keys(LEVELS).reduce((n,l)=>n+(best(ch,l)?best(ch,l).total:0),0);
+let chosen=(ALL.find(c=>c.id.toLowerCase()===(url.get("set")||"").toLowerCase())||ALL[0]||{}).id;
+function start(){document.body.className="";clearInterval(tick);S=null;$("#bar").hidden=$("#streak").hidden=$("#hint").hidden=true;G.life={butterflies:2,bird:0,nest:0,fire:0};G.rainbow=0;G.nightGoal=0;G.fl.forEach((f,i)=>f.goal=i%2);G.setGrowth(.8);
+ if(!ALL.length){view.innerHTML="<h1>Grammar Garden</h1><p>The next challenge has not opened yet. Come back soon.</p>";return}
+ const saved=store.get("game");
+ view.innerHTML=`<h1>Grammar Garden</h1><p class="muted">Every right answer waters your tree. How big can you grow it?</p>
+ ${saved&&find(saved)?`<button class="btn w" id="resume" style="margin-bottom:14px">Carry on, ${esc(saved.name)}: question ${Math.min(saved.ans.length+1,saved.order.length)} of ${saved.order.length}</button>`:""}
+ <div class="two"><div><label for="name">First name</label><input id="name" maxlength="30" autocomplete="given-name" value="${esc(me.name)}"></div><div><label for="klass">Class</label>${C.classes.length?`<select id="klass"><option value="">Choose</option>${C.classes.map(k=>`<option${k===me.klass?" selected":""}>${esc(k)}</option>`).join("")}</select>`:`<input id="klass" maxlength="30" value="${esc(me.klass)}">`}</div></div>
+ ${ALL.length>1?`<label for="ch">Challenge</label><select id="ch">${ALL.map(c=>`<option value="${c.id}"${c.id===chosen?" selected":""}>${esc(c.title)}</option>`).join("")}</select>`:`<p><b>${esc(ALL[0].title)}</b></p>`}
+ <p id="hw" class="muted" style="margin:10px 0 6px"></p><p id="err" role="alert" hidden></p>
+ <div class="levels">${Object.entries(LEVELS).map(([k,v])=>`<button class="level" data-l="${k}"><canvas width="104" height="104"></canvas><div><b>${v[0]}</b><span>${v[1]}</span></div><i></i></button>`).join("")}</div>
+ ${C.letStudentsPickStyle?`<label id="sl">Garden style</label><div class="styles" role="group" aria-labelledby="sl">${Object.entries(GARDEN_THEMES).map(([k,t])=>`<button class="chip" data-s="${k}" aria-pressed="${k===style}">${t.name}</button>`).join("")}</div>`:""}`;
+ const minis=()=>document.querySelectorAll(".level").forEach(b=>treeInto(b.querySelector("canvas"),LEVELS[b.dataset.l][2]));minis();
+ const marks=()=>{const d=hwDone(chosen);$("#hw").textContent=`Homework: ${Math.min(d,C.minQuestions)} of ${C.minQuestions} questions done.`+(d>=C.minQuestions?" Finished! Extra rounds are for fun.":"");document.querySelectorAll(".level").forEach(b=>{const r=best(chosen,b.dataset.l);b.querySelector("i").textContent=r?`Best ${r.best}/${r.total}`:""})};marks();
+ const save=()=>{me={name:$("#name").value.trim(),klass:$("#klass").value.trim()};store.set("me",me);marks()};
+ $("#name").onchange=$("#klass").onchange=save;const ch=$("#ch");if(ch)ch.onchange=()=>{chosen=ch.value;marks()};
+ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{style=b.dataset.s;store.set("style",style);G.setTheme(style);document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));minis();play("pop")});
+ document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{save();const e=!me.name?["Type your first name so your teacher knows whose tree this is.","#name"]:!me.klass?["Add your class too.","#klass"]:0;if(e){$("#err").textContent=e[0];$("#err").hidden=false;$(e[1]).focus();return}begin(chosen,b.dataset.l)});
+ const r=$("#resume");if(r)r.onclick=()=>{S=saved;me={name:S.name,klass:S.klass};chosen=S.ch;enter()};
+}
+const find=s=>{const c=ALL.find(c=>c.id===s.ch);return c&&c.levels[s.level]&&c.levels[s.level].length===s.order.length&&c.levels[s.level]};
+function begin(ch,level){const qs=ALL.find(c=>c.id===ch).levels[level];S={id:(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)),name:me.name,klass:me.klass,ch,level,order:shuffle(qs.map((_,i)=>i)),opts:qs.map(q=>shuffle(q[2].map((_,i)=>i))),i:0,ans:[],streak:0,top:0,began:Date.now(),deadline:0};askTelegram();play("grow");enter()}
+function enter(){document.body.className="play";$("#hint").hidden=true;$("#bar").hidden=false;G.nightGoal=0;G.rainbow=0;scene();if(S.ans.length>S.i)S.i=S.ans.length;S.i<S.order.length?ask():finish()}
+const right=()=>S.ans.filter(a=>a.ok).length;
+function scene(){if(!S)return;const r=right(),n=S.order.length,f=r/n;G.setGrowth(r?f:0.02);G.fl.forEach((x,i)=>x.goal=i/11<f?1:0);G.life={butterflies:f>=.8?3:f>=.5?2:f>=.3?1:0,bird:f>=.6?1:0,nest:f>=.8?1:0,fire:f>=.9?1:0};
+ const b=$("#bar");b.setAttribute("aria-valuemax",n);b.setAttribute("aria-valuenow",S.ans.length);b.innerHTML=S.order.map((_,i)=>`<i class="${S.ans[i]?(S.ans[i].ok?"y":"n"):i===S.ans.length?"c":""}"></i>`).join("");const s=$("#streak");s.hidden=S.streak<2;s.textContent=S.streak>=3?`${S.streak} in a row: golden can!`:`${S.streak} in a row`}
+
+/* ---- questions ---- */
+const persist=()=>store.set("game",S);
+function ask(){lock=false;shown=performance.now();const qi=S.order[S.i],q=find(S)[qi],n=S.order.length;if(!S.deadline){S.deadline=Date.now()+C.secondsPerQuestion*1000;}persist();
+ view.innerHTML=`<div class="qhead"><span class="muted">Question ${S.i+1} of ${n}, ${LEVELS[S.level][0]}</span><div id="ring" role="timer" aria-label="Time left"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="#e8e0cd" stroke-width="6"/><circle id="arc" cx="27" cy="27" r="23" fill="none" stroke="#2e8b57" stroke-width="6" stroke-linecap="round" stroke-dasharray="144.5"/></svg><b></b></div></div>
+ <p id="q" tabindex="-1">${esc(q[1]).replace("___",'<span class="gap" aria-label="blank">&nbsp;</span>')}</p><div class="opts">${S.opts[qi].map((o,k)=>`<button class="opt" data-o="${o}"><em>${LET[k]}</em><span>${esc(q[2][o])}</span></button>`).join("")}</div><div id="after" aria-live="polite"></div>`;
+ $("#panel").scrollTop=0;document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(performance.now()-shown>350)answer(+b.dataset.o)});let last=99;clearInterval(tick);const run=()=>{const left=Math.max(0,S.deadline-Date.now()),s=Math.ceil(left/1000);$("#ring b").textContent=s;const a=$("#arc");a.style.strokeDashoffset=144.5*(1-left/(C.secondsPerQuestion*1000));a.style.stroke=s<=10?"#c2452d":s<=25?"#e59a1c":"#2e8b57";$("#ring").classList.toggle("low",s<=10);if(s<=10&&s<last&&s>0)play("tick");last=s;if(left<=0)answer(-1)};run();if(!lock)tick=setInterval(run,200)}
+function answer(o){if(lock)return;lock=true;clearInterval(tick);const qi=S.order[S.i],q=find(S)[qi],ok=o===0,late=o<0;
+ S.ans.push({skill:q[0],q:q[1],given:late?"":q[2][o],correct:q[2][0],note:q[3],ok,late,sec:Math.min(C.secondsPerQuestion,Math.max(1,Math.round((Date.now()-(S.deadline-C.secondsPerQuestion*1000))/1000)))});S.streak=ok?S.streak+1:0;S.top=Math.max(S.top,S.streak);S.deadline=0;if(S.ans.length===S.order.length){S.report=report();if(C.endpoint){enqueue(S.report);flush()}}persist();
+ document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=+b.dataset.o;b.classList.add(v===0?"y":v===o?"n":"dim")});const gap=$(".gap");gap.textContent=q[2][0];
+ const gold=S.streak>=3;if(ok){play(gold?"gold":"right");setTimeout(()=>play("water"),420);buzz("success");const was=right()-1,n=S.order.length;G.water(gold,()=>{if(!S)return;scene();play("grow");const r=right();if(was/n<.3&&r/n>=.3)toast("A butterfly has found your garden!");else if(was/n<.6&&r/n>=.6)toast("A bird has moved in!");else if(was/n<.8&&r/n>=.8)toast("Your tree is in blossom!")})}else{play("wrong");buzz("error");G.miss();scene()}
+ const good=["Correct! The tree is drinking it up.","Yes! Watch it grow.","Spot on!","Lovely work!"][S.i%4],last=S.i===S.order.length-1;
+ $("#after").innerHTML=`<div id="note" class="${ok?"y":""}"><b class="h">${ok?(gold?`${S.streak} in a row! Golden water!`:good):late?"Time is up. The answer is "+esc(q[2][0])+".":"Not this time. The answer is "+esc(q[2][0])+"."}</b><p><span class="skill">${esc(q[0])}:</span> ${esc(q[3])}</p></div><button class="btn w next" id="next">${last?"See my garden":"Next question"}</button>`;
+ const nx=$("#next");let armed=false;setTimeout(()=>{armed=true},350);nx.onclick=()=>{if(!armed||!S)return;armed=false;S.i++;last?finish():ask()};nx.focus({preventScroll:true});setTimeout(()=>{const p=$("#panel");p.scrollTo({top:p.scrollHeight,behavior:"smooth"})},60)}
+document.addEventListener("keydown",e=>{if(/INPUT|SELECT/.test(e.target.tagName)||!S||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toUpperCase(),i="12345".includes(k)?"12345".indexOf(k):LET.indexOf(k),b=document.querySelectorAll(".opt")[i];if(k.length===1&&i>=0&&b&&!b.disabled)b.click()});
+
+/* ---- the end ---- */
+function report(){const r=right(),n=S.order.length,d=store.get("done",{}),k=key(S.ch,S.level),o=d[k]||{best:0,total:n,tries:0};o.tries++;o.best=Math.max(o.best,r);o.total=n;d[k]=o;store.set("done",d);
+ return{v:1,id:S.id,name:S.name,klass:S.klass,challenge:S.ch,title:ALL.find(c=>c.id===S.ch).title,level:LEVELS[S.level][0],score:r,total:n,attempt:o.tries,streak:S.top,seconds:S.ans.reduce((t,a)=>t+a.sec,0),finished:new Date().toISOString(),homework:{done:hwDone(S.ch),required:C.minQuestions},answers:S.ans.map(({note,...a})=>a),tg:tg&&tg.initData||""}}
+const asText=p=>`Grammar Garden report\n${p.name} (${p.klass})\n${p.title}, ${p.level}, attempt ${p.attempt}\nScore: ${p.score}/${p.total} in ${Math.floor(p.seconds/60)} min ${p.seconds%60} s\nHomework: ${Math.min(p.homework.done,p.homework.required)} of ${p.homework.required} questions done\n\n`+(p.answers.filter(a=>!a.ok).map(a=>`${a.skill}: ${a.q}\n  Chose: ${a.late?"(time ran out)":a.given}  Answer: ${a.correct}`).join("\n")||"No mistakes.");
+const enqueue=p=>{const q=store.get("queue",[]);if(!q.some(x=>x.id===p.id)){q.push(p);store.set("queue",q)}};
+let sending=null;
+function flush(){if(!sending)sending=(async()=>{for(const p of store.get("queue",[])){const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(C.endpoint,{method:"POST",body:JSON.stringify(p),signal:c.signal}),j=await r.json();if(!j.ok&&!j.drop)throw 0;store.set("queue",store.get("queue",[]).filter(x=>x.id!==p.id))}catch(e){return false}finally{clearTimeout(t)}}return true})().finally(()=>{sending=null});return sending}
+async function send(){const st=$("#status");const set=(m,w)=>{const e=$("#status");if(e){e.textContent=m;e.className="status"+(w?" warn":"")}};
+ if(!C.endpoint){store.set("queue",[]);set("Preview version: reports are not connected yet, so nothing was sent.",1);return}
+ set("Sending your report to your teacher...");if(sending)await sending;const ok=await flush();ok?set("Your report has been sent to your teacher."):set("Your report has not gone through yet. It is saved here and will be sent when you open the game again. You can also share it yourself below.",1);const b=$("#again");if(b)b.hidden=ok}
+function finish(){clearInterval(tick);const p=S.report||report(),r=p.score,n=p.total,T=G.constructor.tier(r,n),A=S.ans.slice(),name=S.name,ch=S.ch,level=S.level;store.del("game");document.body.className="end";$("#bar").hidden=true;$("#streak").hidden=true;$("#hint").hidden=false;G.finale(r,n);
+ const miss=A.filter(a=>!a.ok),hw=p.homework,more=Math.max(0,hw.required-hw.done);
+ view.innerHTML=`<h2>${T.name}</h2><div style="display:flex;gap:16px;align-items:center;margin-bottom:8px"><div class="score">${r}/${n}</div><p style="margin:0">${T.line}<br><span class="muted">Best streak: ${p.streak}</span></p></div>
+ <p id="hwline">${more?`Homework: ${hw.done} of ${hw.required} questions done. ${more} more to go, so pick another level.`:"Homework finished for this challenge."}</p><div id="status" class="status" role="status"></div><button class="btn alt w" id="again" hidden>Try sending again</button>
+ <button class="btn w" id="save">Save my garden picture</button><div class="row"><button class="btn alt" id="full">Full garden</button><button class="btn alt" id="copy">Share report</button></div>
+ <details ${miss.length?"open":""}><summary>${miss.length?`Mistakes to learn from (${miss.length})`:"No mistakes at all"}</summary>${miss.map(a=>`<div class="miss">${esc(a.q).replace("___",`${a.late?"<s>(no answer)</s>":`<s>${esc(a.given)}</s>`} <strong>${esc(a.correct)}</strong>`)}<br><span class="muted"><b>${esc(a.skill)}:</b> ${esc(a.note)}</span></div>`).join("")||"<p>Every rule was right this time.</p>"}</details>
+ <div class="row"><button class="btn alt" id="replay">Play this again</button><button class="btn alt" id="home">Choose another level</button></div>`;$("#panel").scrollTop=0;
+ const box=document.createElement("div");box.id="pop";box.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="pt"><canvas width="340" height="340"></canvas><h2 id="pt">Congratulations, ${esc(name)}!</h2><p>You finished ${n} questions and got <b>${r}</b> right. ${T.msg}</p><button class="btn w">Explore my garden</button></div>`;document.body.appendChild(box);treeInto(box.querySelector("canvas"),Math.max(.05,r/n));const close=()=>{box.remove();G.celebrate(r/n>=.6?120:50);play("pop")};box.querySelector("button").onclick=close;box.onkeydown=e=>{if(e.key==="Escape")close();if(e.key==="Tab")e.preventDefault()};box.querySelector("button").focus();play("fanfare");buzz("success");G.celebrate(120);
+ S=null;send();$("#again").onclick=()=>send();$("#replay").onclick=()=>begin(ch,level);$("#home").onclick=start;
+ $("#full").onclick=()=>{document.body.classList.add("full");toast("Take your screenshot. Tap the arrow to go back.",3000);const b=document.createElement("button");b.className="icon";b.id="back";b.setAttribute("aria-label","Back to results");b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';b.onclick=()=>{document.body.classList.remove("full");b.remove()};$(".top").prepend(b)};
+ $("#copy").onclick=async()=>{const t=asText(p);try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);toast("Report copied. Paste it into a message.")}catch(e){if(e.name!=="AbortError")prompt("Copy your report:",t)}};
+ $("#save").onclick=()=>{const c=G.picture(1080,1350,{lines:[`${name}'s ${T.name}`,`${r} out of ${n} - ${LEVELS[level][0]}`,`Grammar Garden, ${p.title}`]});c.toBlob(async b=>{const f=new File([b],"my-grammar-garden.png",{type:"image/png"});if(!tg&&matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}const u=URL.createObjectURL(b);if(!tg&&!matchMedia("(pointer:coarse)").matches){const a=document.createElement("a");a.href=u;a.download=f.name;a.click();toast("Picture saved to your downloads.");return}
+   const d=document.createElement("div");d.id="shot";d.innerHTML=`<img alt="Your garden" src="${c.toDataURL("image/png")}"><p style="margin:0">Press and hold the picture to save it, or take a screenshot.</p><button class="btn">Done</button>`;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d)},"image/png")}}
+loadTelegram();start();if(C.endpoint&&store.get("queue",[]).length)flush();window.addEventListener("online",()=>{if(C.endpoint&&store.get("queue",[]).length)send()});
+})();
+
+</script>
+</body></html>
